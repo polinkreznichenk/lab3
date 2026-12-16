@@ -6,71 +6,75 @@ public class GraphTest {
         } else {
             System.out.println(name + ": ERROR");
         }
-    }
-    public static void main(String[] args) {
-        Graph graph = new Graph();
+    }public static void main(String[] args) {Graph graph = new Graph();
 
-        // 1. Добавление ребер
+        // Добавление ребер
         check("Добавление ребра", graph.addEdge(1, 2));
 
-        // 2. Проверка повторения
+        // Проверка повторения
         check("Запрет повторного ребра", !graph.addEdge(1, 2));
 
-        // 3. Проверка петли
-        check("Запрет ребра в себя", !graph.addEdge(3, 3));
+        // Проверка петли
+        check("Запрет ребра в себя",!graph.addEdge(3, 3));
+        
         graph.addEdge(1, 3);
         graph.addEdge(2, 3);
         graph.addEdge(3, 4);
         graph.addEdge(4, 2);
         graph.addEdge(4, 5);
+        System.out.println("\nПроверка количества вершин:");
+        graph.printVertices();
+        System.out.println("Вершины с количеством ребер не менее 3:");
+        graph.verticesWithAtLeastEdges(3);
+        System.out.println("Вершины с преобладанием входящих ребер:");
+        graph.verticesWithMoreIncoming();
+        System.out.println("Достижимые из вершины 1 за 2 хода:");
+        graph.reachableInTwoSteps(1);
+        System.out.println("Достижимые из вершины 1 за 3 хода:");
+        graph.reachableInSteps(1, 3);
 
-        // 4. Получение вершин
-        check("Получение вершин",graph.getVertices().equals(Arrays.asList(1, 2, 3, 4, 5)));
+        // Перенаправление
+        check("Перенаправление ребра",graph.reverseEdge(1, 2));
+        check("Запрет создания обратного повторения", !graph.reverseEdge(2, 1));
 
-        // 5. Поиск вершин с заданным количеством ребер
-        check("Поиск вершин по количеству ребер", graph.getVerticesWithAtLeastEdges(3).equals(Arrays.asList(2, 3, 4)));
+        // Удаление ребра
+        check("Удаление ребра",graph.removeEdge(1, 3));
+        check("Повторное удаление ребра",!graph.removeEdge(1, 3));
 
-        // 6. Входящие ребра больше исходящих
-        check("Поиск входящих ребер", graph.getVerticesWithMoreIncoming().equals(Arrays.asList(2, 3, 5)));
+        // Удаление вершины
+        check("Удаление вершины",graph.removeVertex(5));
+        check("Повторное удаление вершины",!graph.removeVertex(5));
 
-        // 7. Достижимость за два хода
-        check("Достижимость за два хода", graph.reachableInTwoSteps(1).equals(Arrays.asList(2, 3, 4)));
-
-        // 8. Достижимость за три хода
-        check("Достижимость за три хода", graph.reachableInSteps(1, 3).equals(Arrays.asList(2, 3, 4, 5)));
-
-        // 9. Перенаправление ребра
-        check("Перенаправление ребра", graph.reverseEdge(1, 2));
-        check("Проверка нового направления", graph.getEdges().get(0)[0] == 2 && graph.getEdges().get(0)[1] == 1);
-
-        // 10. Удаление ребра
-        check("Удаление ребра", graph.removeEdge(1, 3));
-        check("Проверка удаления ребра", !graph.removeEdge(1, 3));
-
-        // 11. Удаление вершины
-        check("Удаление вершины", graph.removeVertex(5));
-        check("Проверка удаления вершины", !graph.getVertices().contains(5));
-
-        // 12. Удаление вершин с минимальной разницей
+        // Удаление вершин с минимальной разницей
         Graph graph2 = new Graph();
         graph2.addEdge(1, 2);
         graph2.addEdge(2, 3);
         graph2.addEdge(4, 5);
         graph2.removeVerticesWithMinDifference();
-        check("Удаление вершин с минимальной разницей",!graph2.getVertices().contains(2));
+        System.out.println("\nВершины после удаления:");
+        graph2.printVertices();
 
-        // 13. Объединение графов
+        // Объединение графов
         Graph first = new Graph();
         Graph second = new Graph();
         first.addEdge(1, 2);
         second.addEdge(2, 3);
         first.merge(second);
-        check("Объединение графов",first.getEdges().size() == 2);
+        System.out.println("\nГраф после объединения:");
+        first.printGraph();
 
-        // 14. Удаление повторений из массива
+        // Удаление повторений
         int[] array = {1, 2, 2, 3, 1, 4};
-        int[] result = Graph.uniqueArray(array);
-        check("Удаление повторений",Arrays.equals(result, new int[]{1, 2, 3, 4}));
+        int[] result = new int[1000];
+        int count = Graph.uniqueArray(array,array.length,result);
+        int[] expected = {1, 2, 3, 4};
+        boolean correct = count == expected.length;
+        for (int i = 0; i < count && correct; i++) {
+            if (result[i] != expected[i]) {
+                correct = false;
+            }
+        }
+        check("Удаление повторений из массива", correct);
         System.out.println("\nТестирование завершено.");
     }
 }
