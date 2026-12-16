@@ -1,261 +1,310 @@
-import java.util.ArrayList;
-import java.util.Collections;
-
 public class Graph {
+    private static final int MAX = 1000;
+    private int[] vertices = new int[MAX];
+    private int[] from = new int[MAX];
+    private int[] to = new int[MAX];
+    private int vertexCount = 0;
+    private int edgeCount = 0;
 
-    private ArrayList<Integer> vertices;
-    private ArrayList<Edge> edges;
-
-    // Класс для хранения одного ребра
-    private static class Edge {
-        int from;
-        int to;
-        Edge(int from, int to) {
-            this.from = from;
-            this.to = to;
+    // Поиск вершины
+    private int findVertex(int id) {
+        for (int i = 0; i < vertexCount; i++) {
+            if (vertices[i] == id) {
+                return i;
+            }
         }
-    }
-
-    // Создание пустого графа
-    public Graph() {
-        vertices = new ArrayList<>();
-        edges = new ArrayList<>();
+        return -1;
     }
 
     // Добавление вершины
-    public void addVertex(int id) {
-        if (!vertices.contains(id)) {
-            vertices.add(id);
-        }
-    }
-
-    // Добавление ребра
-    public boolean addEdge(int from, int to) {
-        if (from == to) {
+    public boolean addVertex(int id) {
+        if (findVertex(id) != -1) {
+            return false;
+        }if (vertexCount == MAX) {
             return false;
         }
-        for (Edge edge : edges) {
-            if (edge.from == from && edge.to == to) {
-                return false;
-            }
-        }
-        addVertex(from);
-        addVertex(to);
-        edges.add(new Edge(from, to));
+        vertices[vertexCount] = id;
+        vertexCount++;
         return true;
     }
 
-    // Вывод всех ребер
-    public void printGraph() {
-        if (edges.isEmpty()) {
-            System.out.println("Граф не содержит ребер");
-            return;
+    // Добавление ребра
+    public boolean addEdge(int a, int b) {
+        if (a == b || edgeCount == MAX) {
+            return false;
         }
-        for (Edge edge : edges) {
-            System.out.println(edge.from + " -> " + edge.to);
-        }
-    }
 
-    // Получение всех вершин по возрастанию
-    public ArrayList<Integer> getVertices() {
-        ArrayList<Integer> result = new ArrayList<>(vertices);
-        Collections.sort(result);
-        return result;
-    }
-
-    // Получение всех ребер
-    public ArrayList<int[]> getEdges() {
-        ArrayList<int[]> result = new ArrayList<>();
-        for (Edge edge : edges) {
-            result.add(new int[]{edge.from, edge.to});
-        }
-        return result;
-    }
-
-    // Вывод вершин
-    public void printVertices() {
-        System.out.println(getVertices());
-    }
-
-    // Вершины, у которых не менее заданного количества ребер
-    public ArrayList<Integer> getVerticesWithAtLeastEdges(int count) {
-        ArrayList<Integer> result = new ArrayList<>();
-        for (int vertex : vertices) {
-            int degree = 0;
-            for (Edge edge : edges) {
-                if (edge.from == vertex || edge.to == vertex) {
-                    degree++;
-                }
-            } 
-            if (degree >= count) {
-                result.add(vertex);
+        // Проверка повторения ребра
+        for (int i = 0; i < edgeCount; i++) {
+            if (from[i] == a && to[i] == b) {
+                return false;
             }
         }
-        Collections.sort(result);
-        return result;
+        int missing = 0;
+        if (findVertex(a) == -1) {
+            missing++;
+        }
+        if (findVertex(b) == -1) {
+            missing++;
+        }
+        if (vertexCount + missing > MAX) {
+            return false;
+        }
+        addVertex(a);
+        addVertex(b);
+        from[edgeCount] = a;
+        to[edgeCount] = b;
+        edgeCount++;
+        return true;
     }
 
-    // Вершины, в которые входит больше ребер, чем выходит
-    public ArrayList<Integer> getVerticesWithMoreIncoming() {
-        ArrayList<Integer> result = new ArrayList<>();
-        for (int vertex : vertices) {
+    // Вывод графа
+    public void printGraph() {
+        if (edgeCount == 0) {
+            System.out.println("Граф не содержит ребер");
+            return;
+        }for (int i = 0; i < edgeCount; i++) {
+            System.out.println(from[i] + " -> " + to[i]);
+        }
+    }
+
+    // Получение и вывод вершин
+    public void printVertices() {
+        // Сортировка копии массива
+        int[] copy = new int[vertexCount];
+        for (int i = 0; i < vertexCount; i++) {
+            copy[i] = vertices[i];
+        }
+        for (int i = 0; i < vertexCount - 1; i++) {
+            for (int j = 0; j < vertexCount - 1 - i; j++) {
+                if (copy[j] > copy[j + 1]) {
+                    int temp = copy[j];
+                    copy[j] = copy[j + 1];
+                    copy[j + 1] = temp;
+                }
+            }
+        }
+        for (int i = 0; i < vertexCount; i++) {
+            System.out.print(copy[i] + " ");
+        }
+        System.out.println();
+    }
+
+    // Вершины, соединенные не менее чем с заданным
+    // количеством ребер
+    public void verticesWithAtLeastEdges(int count) {
+        for (int i = 0; i < vertexCount; i++) {
+            int degree = 0;
+            for (int j = 0; j < edgeCount; j++) {
+                if (from[j] == vertices[i] ||
+                    to[j] == vertices[i]) {
+                    degree++;
+                }
+            }
+            if (degree >= count) {
+                System.out.print(vertices[i] + " ");
+            }
+        }
+        System.out.println();
+    }
+
+    // Вершины с преобладанием входящих ребер
+    public void verticesWithMoreIncoming() {
+        for (int i = 0; i < vertexCount; i++) {
             int incoming = 0;
             int outgoing = 0;
-            for (Edge edge : edges) {
-                if (edge.to == vertex) {
+            for (int j = 0; j < edgeCount; j++) {
+                if (to[j] == vertices[i]) {
                     incoming++;
                 }
-                if (edge.from == vertex) {
+                if (from[j] == vertices[i]) {
                     outgoing++;
                 }
             }
             if (incoming > outgoing) {
-                result.add(vertex);
+                System.out.print(vertices[i] + " ");
             }
         }
-        Collections.sort(result);
-        return result;
+        System.out.println();
     }
 
     // Перенаправление ребра
-    public boolean reverseEdge(int from, int to) {
-        for (int i = 0; i < edges.size(); i++) {
-            Edge edge = edges.get(i);
-            if (edge.from == from && edge.to == to) {
-
-                // Проверяем, нет ли уже обратного ребра
-                for (Edge other : edges) {
-                    if (other.from == to && other.to == from) {
-                        return false;
-                    }
-                }
-                edge.from = to;
-                edge.to = from;
-                return true;
+    public boolean reverseEdge(int a, int b) {
+        int index = -1;
+        for (int i = 0; i < edgeCount; i++) {
+            if (from[i] == a && to[i] == b) {
+                index = i;
+                break;
             }
-        }return false;
+        }
+        if (index == -1) {
+            return false;
+        }
+
+        // Проверка существования обратного ребра
+        for (int i = 0; i < edgeCount; i++) {
+            if (from[i] == b && to[i] == a) {
+                return false;
+            }
+        }
+        from[index] = b;
+        to[index] = a;
+        return true;
     }
 
     // Удаление ребра
-    public boolean removeEdge(int from, int to) {
-        for (int i = 0; i < edges.size(); i++) {
-            Edge edge = edges.get(i);
-            if (edge.from == from && edge.to == to) {
-                edges.remove(i);
+    public boolean removeEdge(int a, int b) {
+        for (int i = 0; i < edgeCount; i++) {
+            if (from[i] == a && to[i] == b) {
+                for (int j = i; j < edgeCount - 1; j++) {
+                    from[j] = from[j + 1];
+                    to[j] = to[j + 1];
+                }
+                edgeCount--;
                 return true;
             }
-        }return false;
+        }
+        return false;
     }
 
-    // Удаление вершины и всех связанных с ней ребер
+    // Удаление вершины
     public boolean removeVertex(int id) {
-        if (!vertices.contains(id)) {
+        int index = findVertex(id);
+        if (index == -1) {
             return false;
         }
-        vertices.remove(Integer.valueOf(id));
-        for (int i = edges.size() - 1; i >= 0; i--) {
-            Edge edge = edges.get(i); 
-            if (edge.from == id || edge.to == id) {
-                edges.remove(i);
+
+        // Удаление вершины из массива
+        for (int i = index; i < vertexCount - 1; i++) {
+            vertices[i] = vertices[i + 1];
+        }vertexCount--;
+
+        // Удаление всех связанных ребер
+        for (int i = 0; i < edgeCount; ) {
+            if (from[i] == id || to[i] == id) {
+                for (int j = i; j < edgeCount - 1; j++) {
+                    from[j] = from[j + 1];
+                    to[j] = to[j + 1];
+                }
+                edgeCount--;
+            } else {
+                i++;
             }
         }return true;
     }
 
     // Удаление вершин с минимальной разницей
     public void removeVerticesWithMinDifference() {
-        if (vertices.isEmpty()) {
+        if (vertexCount == 0) {
             return;
         }
-        int minDifference = Integer.MAX_VALUE;
-        ArrayList<Integer> differences = new ArrayList<>();
-        for (int vertex : vertices) {
+        int min = Integer.MAX_VALUE;
+        int[] differences = new int[MAX];
+
+        // Поиск минимальной разницы
+        for (int i = 0; i < vertexCount; i++) {
             int incoming = 0;
             int outgoing = 0;
-            for (Edge edge : edges) {
-                if (edge.to == vertex) {
+            for (int j = 0; j < edgeCount; j++) {
+                if (to[j] == vertices[i]) {
                     incoming++;
                 }
-                if (edge.from == vertex) {
+                if (from[j] == vertices[i]) {
                     outgoing++;
                 }
             }
             int difference = Math.abs(incoming - outgoing);
-            differences.add(difference);
-            if (difference < minDifference) {
-                minDifference = difference;
+            differences[i] = difference;
+            if (difference < min) {
+                min = difference;
             }
         }
-        ArrayList<Integer> toRemove = new ArrayList<>();
-        for (int i = 0; i < vertices.size(); i++) {
-            if (differences.get(i) == minDifference) {
-                toRemove.add(vertices.get(i));
+        // Удаление всех подходящих вершин
+        for (int i = vertexCount - 1; i >= 0; i--) {
+            if (differences[i] == min) {
+                removeVertex(vertices[i]);
             }
-        }for (int vertex : toRemove) {
-            removeVertex(vertex);
         }
     }
 
     // Поиск вершин, достижимых не более чем за n ходов
-    public ArrayList<Integer> reachableInSteps(int start, int n) {
-        ArrayList<Integer> result = new ArrayList<>();
-        if (!vertices.contains(start) || n <= 0) {
-            return result;
+    public void reachableInSteps(int start, int n) {
+        if (findVertex(start) == -1 || n <= 0) {
+            System.out.println("Нет достижимых вершин");
+            return;
         }
-        ArrayList<Integer> queue = new ArrayList<>();
-        ArrayList<Integer> distances = new ArrayList<>();
-        queue.add(start);
-        distances.add(0);
-        int index = 0;
-        while (index < queue.size()) {
-            int current = queue.get(index);
-            int distance = distances.get(index);
-            index++;
-            if (distance == n) {
+        int[] queue = new int[MAX];
+        int[] distance = new int[MAX];
+        int head = 0;
+        int tail = 0;
+        queue[tail] = start;
+        distance[tail] = 0;
+        tail++;
+        while (head < tail) {
+            int current = queue[head];
+            int currentDistance = distance[head];
+            head++;
+            if (currentDistance == n) {
                 continue;
-            }for (Edge edge : edges) {
-                if (edge.from == current) {
-                    int next = edge.to;
-                    if (!queue.contains(next)) {
-                        queue.add(next);
-                        distances.add(distance + 1);
+            }
+            for (int i = 0; i < edgeCount; i++) {
+                if (from[i] == current) {
+                    int next = to[i];
+                    boolean found = false;
+
+                    // Проверяем, посещали ли вершину
+                    for (int j = 0; j < tail; j++) {
+                        if (queue[j] == next) {
+                            found = true;
+                            break;
+                        }
+                    }if (!found && tail < MAX) {
+                        queue[tail] = next;
+                        distance[tail] = currentDistance + 1;
+                        tail++;
                     }
                 }
             }
         }
-        for (int vertex : queue) {
-            if (vertex != start) {
-                result.add(vertex);
-            }
+
+        // Вывод результата без начальной вершины
+        for (int i = 1; i < tail; i++) {
+            System.out.print(queue[i] + " ");
         }
-        Collections.sort(result);
-        return result;
+        System.out.println();
     }
 
-    // Достижимые вершины не более чем за два хода
-    public ArrayList<Integer> reachableInTwoSteps(int start) {
-        return reachableInSteps(start, 2);
+    // Достижимые вершины за два хода
+    public void reachableInTwoSteps(int start) {
+        reachableInSteps(start, 2);
     }
 
     // Объединение двух графов
     public void merge(Graph other) {
-        for (int vertex : other.vertices) {
-            addVertex(vertex);
-        }for (Edge edge : other.edges) {
-            addEdge(edge.from, edge.to);
+        for (int i = 0; i < other.vertexCount; i++) {
+            addVertex(other.vertices[i]);
+        }
+        for (int i = 0; i < other.edgeCount; i++) {
+            addEdge(other.from[i], other.to[i]);
         }
     }
 
-    // Удаление повторяющихся элементов массива
-    public static int[] uniqueArray(int[] array) {
-        ArrayList<Integer> result = new ArrayList<>();
-        for (int number : array) {
-            if (!result.contains(number)) {
-                result.add(number);
+    // Удаление повторений из массива
+    // Результат записывается в другой массив
+    public static int uniqueArray(int[] array,int length,int[] result) {
+        int count = 0;
+        for (int i = 0; i < length; i++) {
+            boolean found = false;
+            for (int j = 0; j < count; j++) {
+                if (result[j] == array[i]) {
+                    found = true;
+                    break;
+                }
             }
-        }
-        int[] answer = new int[result.size()];
-        for (int i = 0; i < result.size(); i++) {
-            answer[i] = result.get(i);
-        }return answer;
+            if (!found) {
+                result[count] = array[i];
+                count++;
+            }
+        }return count;
     }
 }
