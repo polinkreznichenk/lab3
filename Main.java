@@ -2,7 +2,7 @@ public class Main {
     public static void main(String[] args) {
         Graph graph = new Graph();
 
-        // Добавляем ребра
+        // Добавление ребер
         graph.addEdge(1, 2);
         graph.addEdge(1, 3);
         graph.addEdge(2, 3);
@@ -12,14 +12,14 @@ public class Main {
         graph.printGraph();
         System.out.println("\nВсе вершины:");
         graph.printVertices();
-        System.out.println("\nВершины с не менее чем 2 ребрами:");
-        System.out.println(graph.getVerticesWithAtLeastEdges(2));
+        System.out.println("\nВершины с количеством ребер не менее 2:");
+        graph.verticesWithAtLeastEdges(2);
         System.out.println("\nВершины с преобладанием входящих ребер:");
-        System.out.println(graph.getVerticesWithMoreIncoming());
+        graph.verticesWithMoreIncoming();
         System.out.println("\nДостижимые из вершины 1 за 2 хода:");
-        System.out.println(graph.reachableInTwoSteps(1));
+        graph.reachableInTwoSteps(1);
         System.out.println("\nДостижимые из вершины 1 за 3 хода:");
-        System.out.println(graph.reachableInSteps(1, 3));
+        graph.reachableInSteps(1, 3);
         System.out.println("\nПеренаправление ребра 1 -> 2:");
         graph.reverseEdge(1, 2);
         graph.printGraph();
@@ -33,22 +33,25 @@ public class Main {
         graph.removeVerticesWithMinDifference();
         graph.printGraph();
 
-        // Второй граф
+        // Создание второго графа
         Graph graph2 = new Graph();
         graph2.addEdge(10, 11);
         graph2.addEdge(11, 12);
         System.out.println("\nВторой граф:");
         graph2.printGraph();
+
+        // Объединение графов
         System.out.println("\nОбъединение графов:");
         graph.merge(graph2);
         graph.printGraph();
 
-        // Удаление повторений
+        // Удаление повторений из массива
         int[] numbers = {1, 2, 2, 3, 1, 4, 4};
+        int[] result = new int[1000];
+        int count = Graph.uniqueArray(numbers,numbers.length,result);
         System.out.println("\nМассив без повторений:");
-        int[] unique = Graph.uniqueArray(numbers);
-        for (int number : unique) {
-            System.out.print(number + " ");
-        }
+        for (int i = 0; i < count; i++) {
+            System.out.print(result[i] + " ");
+        }System.out.println();
     }
 }
